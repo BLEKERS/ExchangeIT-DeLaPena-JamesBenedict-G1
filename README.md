@@ -99,6 +99,12 @@ On Windows, `runserver_plus` uses Werkzeug's stat poller for reliable hot reload
 
 Open http://127.0.0.1:8000/register/ to register, or http://127.0.0.1:8000/login/ to log in.
 
+## Production Setup (DEBUG=False)
+
+1. Set `DEBUG=False` in `.env`.
+2. Run `python manage.py collectstatic` to gather static files for WhiteNoise.
+3. Start the server with your normal production command.
+
 ## Running Tests
 
 ```bash
