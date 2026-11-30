@@ -1,15 +1,26 @@
+from datetime import timedelta
+
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db.models import Count
+from django.db.models.functions import TruncDate
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from converter.models import ConversionHistory
+from converter.models import ConversionHistory, FavoritePair
 
 from .decorators import admin_required, user_required
 from .forms import LoginForm, ProfileEditForm, RegisterForm
 
 User = get_user_model()
+
+
+def home_redirect(request):
+    if request.user.is_authenticated:
+        return redirect("accounts:post_login")
+    return redirect("accounts:login")
 
 
 def register_view(request):
@@ -34,6 +45,7 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data["email"]
             password = form.cleaned_data["password"]
+            email = User.objects.filter(email__iexact=email).values_list("email", flat=True).first() or email
             user = authenticate(request, username=email, password=password)
             if user is not None:
                 login(request, user)
@@ -66,10 +78,31 @@ def post_login(request):
 @user_required
 def user_dashboard(request):
     total_conversions = ConversionHistory.objects.filter(user=request.user).count()
+    total_favorites = FavoritePair.objects.filter(user=request.user).count()
+
+    start_date = timezone.localdate() - timedelta(days=6)
+    counts = {
+        row["day"]: row["total"]
+        for row in ConversionHistory.objects.filter(
+            user=request.user, converted_at__date__gte=start_date
+        )
+        .annotate(day=TruncDate("converted_at"))
+        .values("day")
+        .annotate(total=Count("id"))
+    }
+    days = [start_date + timedelta(days=offset) for offset in range(7)]
+    chart_data = [counts.get(day, 0) for day in days]
+    chart_labels = [day.strftime("%a") for day in days]
+
     return render(
         request,
         "dashboards/user_dashboard.html",
-        {"total_conversions": total_conversions},
+        {
+            "total_conversions": total_conversions,
+            "total_favorites": total_favorites,
+            "chart_data": chart_data,
+            "chart_labels": chart_labels,
+        },
     )
 
 
@@ -80,11 +113,13 @@ def admin_dashboard(request):
 
 
 @login_required
+@user_required
 def profile_view(request):
     return render(request, "accounts/profile.html", {"profile_user": request.user})
 
 
 @login_required
+@user_required
 def profile_edit(request):
     if request.method == "POST":
         form = ProfileEditForm(request.POST, request.FILES, instance=request.user)

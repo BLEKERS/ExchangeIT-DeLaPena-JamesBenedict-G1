@@ -2,6 +2,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -42,23 +43,36 @@ def convert_view(request):
                 request,
                 "Could not fetch exchange rate for this pair. Please try again later.",
             )
+        elif result.get("error") == "unsupported_currency":
+            messages.error(
+                request,
+                "The selected currency pair is not supported by our live rate provider.",
+            )
         else:
             rate = Decimal(str(result["rate"]))
             converted_amount = (amount * rate).quantize(Decimal("0.01"))
-            ConversionHistory.objects.create(
-                user=request.user,
-                from_currency=from_currency,
-                to_currency=to_currency,
-                amount=amount,
-                exchange_rate=rate,
-                converted_amount=converted_amount,
-            )
-            messages.success(
-                request,
-                f"Successfully converted {amount} {from_currency.currency_code} "
-                f"to {converted_amount} {to_currency.currency_code}.",
-            )
-            return redirect("converter:convert")
+            if converted_amount <= Decimal("0.00"):
+                form.add_error(
+                    None, "The converted amount is too small to record (less than 0.01)."
+                )
+            elif converted_amount >= Decimal("10000000000000000"):
+                form.add_error(None, "The converted amount is too large to record.")
+            else:
+                with transaction.atomic():
+                    ConversionHistory.objects.create(
+                        user=request.user,
+                        from_currency=from_currency,
+                        to_currency=to_currency,
+                        amount=amount,
+                        exchange_rate=rate,
+                        converted_amount=converted_amount,
+                    )
+                messages.success(
+                    request,
+                    f"Successfully converted {amount} {from_currency.currency_code} "
+                    f"to {converted_amount} {to_currency.currency_code}.",
+                )
+                return redirect("converter:convert")
 
     return render(request, "converter/convert.html", {"form": form})
 
@@ -71,6 +85,7 @@ def history_view(request):
 
 
 @login_required
+@user_required
 @require_POST
 def delete_history_view(request, pk):
     record = get_object_or_404(ConversionHistory, pk=pk, user=request.user)
@@ -99,7 +114,8 @@ def favorite_add_view(request):
         if form.is_valid():
             favorite = form.save(commit=False)
             favorite.user = request.user
-            favorite.save()
+            with transaction.atomic():
+                favorite.save()
             messages.success(request, "Favorite pair added.")
             return redirect("converter:favorites")
     else:
@@ -114,6 +130,30 @@ def favorite_add_view(request):
 
 
 @login_required
+@user_required
+def favorite_edit_view(request, pk):
+    favorite = get_object_or_404(FavoritePair, pk=pk, user=request.user)
+    if request.method == "POST":
+        form = FavoritePairForm(request.POST, instance=favorite, user=request.user)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Favorite pair updated.")
+            return redirect("converter:favorites")
+    else:
+        form = FavoritePairForm(instance=favorite, user=request.user)
+
+    favorites = FavoritePair.objects.filter(user=request.user).select_related(
+        "from_currency", "to_currency"
+    )
+    return render(
+        request,
+        "converter/favorites.html",
+        {"favorites": favorites, "form": form, "edit_pk": favorite.pk},
+    )
+
+
+@login_required
+@user_required
 @require_POST
 def favorite_delete_view(request, pk):
     favorite = get_object_or_404(FavoritePair, pk=pk, user=request.user)
