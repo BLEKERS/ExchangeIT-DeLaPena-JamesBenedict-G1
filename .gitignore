@@ -1,18 +1,13 @@
 # Environments
 .venv/
 venv/
-env/
 
 # Environment variables (NEVER commit this!)
 .env
-.env.local
 
 # Python / Django
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-.Python
 db.sqlite3
 db.sqlite3-journal
 
@@ -23,10 +18,15 @@ staticfiles/
 # OS / Editor
 .DS_Store
 .idea/
-.vscode/
 
-# Ignore project documentation from remote
+# Ignore project documentation and generated files from remote
 AGENTS.md
 DESIGN.md
 PHASE1_NOTES.md
+FILE_TREE.txt
+project_context.zip
 
+# Ignore specific local AI tooling (if you don't want them on GitHub)
+.agents/
+taste-skill/
+skills-lock.json
