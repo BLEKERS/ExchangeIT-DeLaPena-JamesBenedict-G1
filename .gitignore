@@ -28,5 +28,5 @@ project_context.zip
 
 # Ignore specific local AI tooling (if you don't want them on GitHub)
 .agents/
-taste-skill/
+.taste-skill/
 skills-lock.json
