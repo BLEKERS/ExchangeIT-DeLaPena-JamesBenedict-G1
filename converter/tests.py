@@ -68,6 +68,34 @@ class CoreFeatureTests(TestCase):
         self.assertContains(response, "92.00 EUR")
         self.assertEqual(response.context["result"]["to_amount"], Decimal("92.00"))
 
+    def test_admin_dashboard_stats(self):
+        admin = User.objects.create_user(
+            email="admin@example.com",
+            password="testpass123",
+            full_name="Admin",
+            role="ADMIN",
+        )
+        self.client.force_login(admin)
+        ConversionHistory.objects.create(
+            user=self.user_a,
+            from_currency=self.usd,
+            to_currency=self.eur,
+            amount=Decimal("100.00"),
+            exchange_rate=Decimal("0.92"),
+            converted_amount=Decimal("92.00"),
+        )
+
+        response = self.client.get("/dashboard/admin/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_users"], 3)
+        self.assertEqual(response.context["total_conversions"], 1)
+        self.assertEqual(response.context["total_currencies"], 2)
+        self.assertEqual(
+            response.context["top_pairs"],
+            [{"from": "USD", "to": "EUR", "count": 1}],
+        )
+
     def test_invalid_conversion_same_currency(self):
         self.client.force_login(self.user_a)
         with patch("converter.services.requests.get") as mock_get:

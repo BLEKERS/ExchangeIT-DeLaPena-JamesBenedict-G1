@@ -19,7 +19,26 @@
         </svg>
       </span>
       <div class="stat-label">Total Users</div>
-      <div class="stat-value">—</div>
+      <div class="stat-value">{{ total_users }}</div>
+    </div>
+    <div class="card-dark stat-card">
+      <span class="stat-icon-badge stat-icon-badge--emerald">
+        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h10"/>
+        </svg>
+      </span>
+      <div class="stat-label">Total Conversions</div>
+      <div class="stat-value">{{ total_conversions }}</div>
+    </div>
+    <div class="card-dark stat-card">
+      <span class="stat-icon-badge">
+        <svg class="stat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M15 9.5a3 3 0 0 0-3-1.5c-1.5 0-3 .8-3 2s1.5 2 3 2 3 .8 3 2-1.5 2-3 2a3 3 0 0 1-3-1.5"/>
+        </svg>
+      </span>
+      <div class="stat-label">Active Currencies</div>
+      <div class="stat-value">{{ total_currencies }}</div>
     </div>
     <div class="card-dark stat-card">
       <span class="stat-icon-badge stat-icon-badge--emerald">
@@ -31,6 +50,23 @@
       <div class="stat-value">Active</div>
     </div>
   </div>
+  <section class="card-dark" aria-label="Top currency pairs">
+    <div class="panel-head">
+      <div>
+        <span class="eyebrow">Insights</span>
+        <h2 class="text-title-sm">Top Currency Pairs</h2>
+      </div>
+    </div>
+    {% if top_pairs %}
+      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.6rem">
+        {% for pair in top_pairs %}
+          <li>{{ pair.from }} &rarr; {{ pair.to }} ({{ pair.count }} conversion{{ pair.count|pluralize }})</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No conversions recorded yet.</p>
+    {% endif %}
+  </section>
   <div class="btn-row">
     <a href="/admin/" class="btn-secondary">Open Django Admin</a>
   </div>
