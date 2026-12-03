@@ -25,11 +25,13 @@
       </div>
 
       {% if user.is_authenticated %}
-        <nav class="nav-links" aria-label="Primary">
-          <a class="nav-link{% if request.path == '/converter/convert/' %} active{% endif %}" href="{% url 'converter:convert' %}">Convert</a>
-          <a class="nav-link{% if request.path == '/converter/history/' %} active{% endif %}" href="{% url 'converter:history' %}">History</a>
-          <a class="nav-link{% if request.path == '/converter/favorites/' %} active{% endif %}" href="{% url 'converter:favorites' %}">Favorites</a>
-        </nav>
+        {% if user.role != 'ADMIN' and not user.is_superuser %}
+          <nav class="nav-links" aria-label="Primary">
+            <a class="nav-link{% if request.path == '/converter/convert/' %} active{% endif %}" href="{% url 'converter:convert' %}">Convert</a>
+            <a class="nav-link{% if request.path == '/converter/history/' %} active{% endif %}" href="{% url 'converter:history' %}">History</a>
+            <a class="nav-link{% if request.path == '/converter/favorites/' %} active{% endif %}" href="{% url 'converter:favorites' %}">Favorites</a>
+          </nav>
+        {% endif %}
       {% endif %}
 
       <div class="nav-actions">

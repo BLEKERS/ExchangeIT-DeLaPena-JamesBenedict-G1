@@ -30,8 +30,8 @@ Unsupported pairs or API failures show a friendly error instead of saving a reco
 - **Custom 404 and 500 error pages** for a consistent dark-mode experience when something goes wrong.
 - **Full CRUD for favorite pairs** — add, view, edit, and delete saved pairs.
 - **Delete confirmations** on history and favorite deletions to prevent accidental data loss.
-- **Transaction atomicity for all database writes**, so a failed operation cannot leave partial records.
-- **10 passing unit tests** covering access control, validation, and models.
+- **Transaction atomicity for core database writes**, so a failed operation cannot leave partial records.
+- **11 passing unit tests** covering access control, validation, and models.
 
 ## Local Setup
 
@@ -92,12 +92,12 @@ python manage.py createsuperuser
 ### 8. Run the server
 
 ```bash
-python manage.py runserver_plus
+python manage.py runserver_plus 8080
 ```
 
 On Windows, `runserver_plus` uses Werkzeug's stat poller for reliable hot reload (configured in `settings.py`).
 
-Open http://127.0.0.1:8000/register/ to register, or http://127.0.0.1:8000/login/ to log in.
+Open http://127.0.0.1:8080/register/ to register, or http://127.0.0.1:8080/login/ to log in.
 
 ## Production Setup (DEBUG=False)
 
@@ -119,6 +119,6 @@ python manage.py test --keepdb
 - `converter/` — currency models, conversion/favorite forms and views, Frankfurter client, seed command, migrations.
 - `exchangeit/` — Django project package: settings, URL configuration, WSGI/ASGI entrypoints.
 - `templates/` — shared `base.html` plus auth, dashboard, and profile templates.
-- `static/css/` — `tokens.css` (DESIGN.md custom properties) and `app.css` (hand-written components).
+- `static/css/` — `tokens.css` (design tokens) and `app.css` (hand-written components).
 
 

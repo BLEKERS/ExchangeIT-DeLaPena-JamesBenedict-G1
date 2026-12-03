@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -121,10 +121,14 @@ def favorite_add_view(request):
         if form.is_valid():
             favorite = form.save(commit=False)
             favorite.user = request.user
-            with transaction.atomic():
-                favorite.save()
-            messages.success(request, "Favorite pair added.")
-            return redirect("converter:favorites")
+            try:
+                with transaction.atomic():
+                    favorite.save()
+            except IntegrityError:
+                messages.error(request, "This favorite pair already exists.")
+            else:
+                messages.success(request, "Favorite pair added.")
+                return redirect("converter:favorites")
     else:
         form = FavoritePairForm(user=request.user)
 
