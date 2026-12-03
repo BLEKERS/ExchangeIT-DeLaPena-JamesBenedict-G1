@@ -58,16 +58,19 @@
       </div>
     </div>
     {% if top_pairs %}
-      <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.6rem">
+      <ul class="insight-list">
         {% for pair in top_pairs %}
-          <li>{{ pair.from }} &rarr; {{ pair.to }} ({{ pair.count }} conversion{{ pair.count|pluralize }})</li>
+          <li>
+            <span>{{ pair.from }} &rarr; {{ pair.to }}</span>
+            <span class="insight-count">{{ pair.count }} conversion{{ pair.count|pluralize }}</span>
+          </li>
         {% endfor %}
       </ul>
     {% else %}
       <p class="text-muted">No conversions recorded yet.</p>
     {% endif %}
   </section>
-  <div class="btn-row">
+  <div class="btn-row mt-lg">
     <a href="/admin/" class="btn-secondary">Open Django Admin</a>
   </div>
 </div>
