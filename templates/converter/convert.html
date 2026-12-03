@@ -32,6 +32,7 @@
         <div class="form-field area-from">
           <label for="{{ form.from_currency.id_for_label }}">From</label>
           {{ form.from_currency }}
+          {{ form.from_currency.errors }}
         </div>
 
         <button type="button" id="swap-btn" class="swap-btn" aria-label="Swap currencies" title="Swap currencies">
@@ -44,6 +45,7 @@
         <div class="form-field area-to">
           <label for="{{ form.to_currency.id_for_label }}">To</label>
           {{ form.to_currency }}
+          {{ form.to_currency.errors }}
         </div>
 
         <button type="submit" class="btn-primary btn-block area-submit">Convert Currency</button>

@@ -20,7 +20,6 @@ CURRENCIES = {
     "KRW": "South Korean Won",
     "NOK": "Norwegian Krone",
     "MXN": "Mexican Peso",
-    "TWD": "New Taiwan Dollar",
     "ZAR": "South African Rand",
     "BRL": "Brazilian Real",
 }

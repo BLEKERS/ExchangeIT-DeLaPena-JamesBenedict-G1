@@ -85,7 +85,9 @@ def convert_view(request):
 @login_required
 @user_required
 def history_view(request):
-    history = ConversionHistory.objects.filter(user=request.user)
+    history = ConversionHistory.objects.filter(user=request.user).select_related(
+        "from_currency", "to_currency"
+    )
     return render(request, "converter/history.html", {"history": history})
 
 
