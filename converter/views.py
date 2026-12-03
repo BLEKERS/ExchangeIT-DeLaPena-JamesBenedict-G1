@@ -67,12 +67,17 @@ def convert_view(request):
                         exchange_rate=rate,
                         converted_amount=converted_amount,
                     )
-                messages.success(
+                result_data = {
+                    "from_amount": amount,
+                    "from_code": from_currency.currency_code,
+                    "to_amount": converted_amount,
+                    "to_code": to_currency.currency_code,
+                }
+                return render(
                     request,
-                    f"Successfully converted {amount} {from_currency.currency_code} "
-                    f"to {converted_amount} {to_currency.currency_code}.",
+                    "converter/convert.html",
+                    {"form": form, "result": result_data},
                 )
-                return redirect("converter:convert")
 
     return render(request, "converter/convert.html", {"form": form})
 

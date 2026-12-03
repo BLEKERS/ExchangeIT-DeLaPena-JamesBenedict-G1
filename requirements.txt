@@ -16,4 +16,4 @@ Werkzeug==3.1.9
 gunicorn==21.2.0
 
 # Static files when DEBUG=False
-whitenoise==6.6.0
+whitenoise==6.12.0
