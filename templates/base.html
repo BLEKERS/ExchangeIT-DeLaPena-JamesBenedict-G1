@@ -37,7 +37,9 @@
       <div class="nav-actions">
         {% if user.is_authenticated %}
           <span class="nav-user"><span class="nav-user-dot"></span>{{ request.user.full_name }}</span>
-          <a class="btn-secondary" href="{% url 'accounts:profile' %}">Profile</a>
+          {% if user.role != 'ADMIN' and not user.is_superuser %}
+            <a class="btn-secondary" href="{% url 'accounts:profile' %}">Profile</a>
+          {% endif %}
           <form method="post" action="{% url 'accounts:logout' %}">
             {% csrf_token %}
             <button type="submit" class="btn-secondary">Logout</button>
@@ -72,9 +74,11 @@
           <h2>Platform</h2>
           <ul>
             {% if user.is_authenticated %}
-              <li><a href="{% url 'converter:convert' %}">Converter</a></li>
-              <li><a href="{% url 'converter:history' %}">History</a></li>
-              <li><a href="{% url 'converter:favorites' %}">Favorites</a></li>
+              {% if user.role != 'ADMIN' and not user.is_superuser %}
+                <li><a href="{% url 'converter:convert' %}">Converter</a></li>
+                <li><a href="{% url 'converter:history' %}">History</a></li>
+                <li><a href="{% url 'converter:favorites' %}">Favorites</a></li>
+              {% endif %}
             {% else %}
               <li><a href="{% url 'accounts:login' %}">Converter</a></li>
             {% endif %}
@@ -84,8 +88,10 @@
           <h2>Account</h2>
           <ul>
             {% if user.is_authenticated %}
-              <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
-              <li><a href="{% url 'accounts:profile_edit' %}">Edit Profile</a></li>
+              {% if user.role != 'ADMIN' and not user.is_superuser %}
+                <li><a href="{% url 'accounts:profile' %}">Profile</a></li>
+                <li><a href="{% url 'accounts:profile_edit' %}">Edit Profile</a></li>
+              {% endif %}
             {% else %}
               <li><a href="{% url 'accounts:login' %}">Log In</a></li>
               <li><a href="{% url 'accounts:register' %}">Register</a></li>

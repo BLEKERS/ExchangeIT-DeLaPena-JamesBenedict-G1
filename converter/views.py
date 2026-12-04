@@ -147,9 +147,14 @@ def favorite_edit_view(request, pk):
     if request.method == "POST":
         form = FavoritePairForm(request.POST, instance=favorite, user=request.user)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Favorite pair updated.")
-            return redirect("converter:favorites")
+            try:
+                with transaction.atomic():
+                    form.save()
+            except IntegrityError:
+                messages.error(request, "This favorite pair already exists.")
+            else:
+                messages.success(request, "Favorite pair updated.")
+                return redirect("converter:favorites")
     else:
         form = FavoritePairForm(instance=favorite, user=request.user)
 
