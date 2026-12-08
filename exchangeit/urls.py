@@ -1,28 +1,21 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.http import Http404
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 from accounts.views import home_redirect
 
 
-# shortcut: temporary route for previewing 404.html locally; remove before production.
-def test_404(request):
-    raise Http404
-
-
 urlpatterns = [
     path("", home_redirect, name="home"),
-    path("test-404/", test_404),
     path("admin/", admin.site.urls),
     path("converter/", include("converter.urls")),
     path("", include("accounts.urls")),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-
-handler404 = "django.views.defaults.page_not_found"
-handler500 = 'django.views.defaults.server_error'
+# shortcut: Django serves uploads in production too. Render's disk is ephemeral, so
+# photos still disappear on redeploy; move to S3/Supabase Storage before real traffic.
+urlpatterns += [
+    re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+]
 

@@ -41,6 +41,9 @@ class FavoritePairForm(forms.ModelForm):
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.user = user
+        active = Currency.objects.filter(is_active=True)
+        self.fields["from_currency"].queryset = active
+        self.fields["to_currency"].queryset = active
 
     def clean(self):
         cleaned_data = super().clean()

@@ -2,7 +2,7 @@ from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
@@ -67,12 +67,17 @@ def convert_view(request):
                         exchange_rate=rate,
                         converted_amount=converted_amount,
                     )
-                messages.success(
+                result_data = {
+                    "from_amount": amount,
+                    "from_code": from_currency.currency_code,
+                    "to_amount": converted_amount,
+                    "to_code": to_currency.currency_code,
+                }
+                return render(
                     request,
-                    f"Successfully converted {amount} {from_currency.currency_code} "
-                    f"to {converted_amount} {to_currency.currency_code}.",
+                    "converter/convert.html",
+                    {"form": form, "result": result_data},
                 )
-                return redirect("converter:convert")
 
     return render(request, "converter/convert.html", {"form": form})
 
@@ -80,7 +85,9 @@ def convert_view(request):
 @login_required
 @user_required
 def history_view(request):
-    history = ConversionHistory.objects.filter(user=request.user)
+    history = ConversionHistory.objects.filter(user=request.user).select_related(
+        "from_currency", "to_currency"
+    )
     return render(request, "converter/history.html", {"history": history})
 
 
@@ -114,10 +121,14 @@ def favorite_add_view(request):
         if form.is_valid():
             favorite = form.save(commit=False)
             favorite.user = request.user
-            with transaction.atomic():
-                favorite.save()
-            messages.success(request, "Favorite pair added.")
-            return redirect("converter:favorites")
+            try:
+                with transaction.atomic():
+                    favorite.save()
+            except IntegrityError:
+                messages.error(request, "This favorite pair already exists.")
+            else:
+                messages.success(request, "Favorite pair added.")
+                return redirect("converter:favorites")
     else:
         form = FavoritePairForm(user=request.user)
 
@@ -136,9 +147,14 @@ def favorite_edit_view(request, pk):
     if request.method == "POST":
         form = FavoritePairForm(request.POST, instance=favorite, user=request.user)
         if form.is_valid():
-            form.save()
-            messages.success(request, "Favorite pair updated.")
-            return redirect("converter:favorites")
+            try:
+                with transaction.atomic():
+                    form.save()
+            except IntegrityError:
+                messages.error(request, "This favorite pair already exists.")
+            else:
+                messages.success(request, "Favorite pair updated.")
+                return redirect("converter:favorites")
     else:
         form = FavoritePairForm(instance=favorite, user=request.user)
 

@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import requests
 from django.db import IntegrityError, transaction
-from django.test import Client, SimpleTestCase, TestCase
+from django.test import Client, SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
 from converter.models import ConversionHistory, Currency, FavoritePair
@@ -27,6 +27,7 @@ class GetExchangeRateTests(SimpleTestCase):
         self.assertIsNone(get_exchange_rate("USD", "TWD"))
 
 
+@override_settings(SECURE_SSL_REDIRECT=False)
 class CoreFeatureTests(TestCase):
     def setUp(self):
         self.client = Client()
@@ -64,7 +65,36 @@ class CoreFeatureTests(TestCase):
         record = ConversionHistory.objects.get(user=self.user_a)
         self.assertEqual(record.amount, Decimal("100.00"))
         self.assertEqual(record.converted_amount, Decimal("92.00"))
-        self.assertContains(response, "Successfully converted")
+        self.assertContains(response, "92.00 EUR")
+        self.assertEqual(response.context["result"]["to_amount"], Decimal("92.00"))
+
+    def test_admin_dashboard_stats(self):
+        admin = User.objects.create_user(
+            email="admin@example.com",
+            password="testpass123",
+            full_name="Admin",
+            role="ADMIN",
+        )
+        self.client.force_login(admin)
+        ConversionHistory.objects.create(
+            user=self.user_a,
+            from_currency=self.usd,
+            to_currency=self.eur,
+            amount=Decimal("100.00"),
+            exchange_rate=Decimal("0.92"),
+            converted_amount=Decimal("92.00"),
+        )
+
+        response = self.client.get("/dashboard/admin/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_users"], 3)
+        self.assertEqual(response.context["total_conversions"], 1)
+        self.assertEqual(response.context["total_currencies"], 2)
+        self.assertEqual(
+            response.context["top_pairs"],
+            [{"from": "USD", "to": "EUR", "count": 1}],
+        )
 
     def test_invalid_conversion_same_currency(self):
         self.client.force_login(self.user_a)

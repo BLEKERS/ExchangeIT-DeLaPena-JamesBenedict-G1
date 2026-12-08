@@ -12,5 +12,8 @@ requests==2.34.2
 django-extensions==4.1
 Werkzeug==3.1.9
 
+# Production server
+gunicorn==21.2.0
+
 # Static files when DEBUG=False
 whitenoise==6.12.0

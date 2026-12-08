@@ -1,10 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Currency Converter · ExchangeIt{% endblock %}
 {% block content %}
-<style>
-  /* Hide the duplicated success toast; the result card below is the page's success display. */
-  .messages .success { display: none; }
-</style>
 <div class="container--narrow">
   <div class="page-header">
     <div>
@@ -36,6 +32,7 @@
         <div class="form-field area-from">
           <label for="{{ form.from_currency.id_for_label }}">From</label>
           {{ form.from_currency }}
+          {{ form.from_currency.errors }}
         </div>
 
         <button type="button" id="swap-btn" class="swap-btn" aria-label="Swap currencies" title="Swap currencies">
@@ -48,6 +45,7 @@
         <div class="form-field area-to">
           <label for="{{ form.to_currency.id_for_label }}">To</label>
           {{ form.to_currency }}
+          {{ form.to_currency.errors }}
         </div>
 
         <button type="submit" class="btn-primary btn-block area-submit">Convert Currency</button>
@@ -60,17 +58,16 @@
         <span class="text-muted text-caption">Frankfurter</span>
       </div>
 
-      {% for message in messages %}
-        {% if message.tags == "success" %}
-          <div class="result-card">
-            <div class="result-label">Converted amount</div>
-            <div class="text-number result-value" data-result>{{ message }}</div>
-            <div class="result-note">Reference rate · saved to your history</div>
+      {% if result %}
+        <div class="result-card">
+          <div class="result-label">Converted amount</div>
+          <div class="text-number result-value">
+            <span class="result-from">{{ result.from_amount }} {{ result.from_code }} to </span>
+            <span class="result-to">{{ result.to_amount }} {{ result.to_code }}</span>
           </div>
-        {% endif %}
-      {% endfor %}
-
-      {% if not messages %}
+          <div class="result-note">Reference rate · saved to your history</div>
+        </div>
+      {% else %}
         <div class="result-empty">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>
@@ -90,21 +87,6 @@
     let temp = from.value;
     from.value = to.value;
     to.value = temp;
-  });
-
-  // Split the success message into a muted input side and an accented result.
-  document.querySelectorAll('[data-result]').forEach(function(el) {
-    var text = el.textContent.trim();
-    var match = text.match(/^(.*?)(?:\s+to\s+|\s+=\s+)(.+)$/);
-    if (!match) return;
-    var left = document.createElement('span');
-    left.className = 'result-from';
-    left.textContent = match[1] + ' to ';
-    var right = document.createElement('span');
-    right.className = 'result-to';
-    right.textContent = match[2];
-    el.textContent = '';
-    el.append(left, right);
   });
 </script>
 {% endblock %}

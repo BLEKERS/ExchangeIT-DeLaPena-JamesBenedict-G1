@@ -3,13 +3,14 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db import IntegrityError, transaction
+from django.db.models import Count, F
 from django.db.models.functions import TruncDate
 from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from converter.models import ConversionHistory, FavoritePair
+from converter.models import ConversionHistory, Currency, FavoritePair
 
 from .decorators import admin_required, user_required
 from .forms import LoginForm, ProfileEditForm, RegisterForm
@@ -27,10 +28,15 @@ def register_view(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            messages.success(request, "Registration successful. Welcome!")
-            return redirect("accounts:post_login")
+            try:
+                with transaction.atomic():
+                    user = form.save()
+            except IntegrityError:
+                messages.error(request, "A user with this email already exists.")
+            else:
+                login(request, user)
+                messages.success(request, "Registration successful. Welcome!")
+                return redirect("accounts:post_login")
         messages.error(request, "Please correct the errors below.")
     else:
         form = RegisterForm()
@@ -45,7 +51,6 @@ def login_view(request):
         if form.is_valid():
             email = form.cleaned_data["email"]
             password = form.cleaned_data["password"]
-            email = User.objects.filter(email__iexact=email).values_list("email", flat=True).first() or email
             user = authenticate(request, username=email, password=password)
             if user is not None:
                 login(request, user)
@@ -109,7 +114,27 @@ def user_dashboard(request):
 @login_required
 @admin_required
 def admin_dashboard(request):
-    return render(request, "dashboards/admin_dashboard.html")
+    top_pairs = (
+        ConversionHistory.objects.values(
+            from_code=F("from_currency__currency_code"),
+            to_code=F("to_currency__currency_code"),
+        )
+        .annotate(count=Count("id"))
+        .order_by("-count")[:3]
+    )
+    return render(
+        request,
+        "dashboards/admin_dashboard.html",
+        {
+            "total_users": User.objects.count(),
+            "total_conversions": ConversionHistory.objects.count(),
+            "total_currencies": Currency.objects.filter(is_active=True).count(),
+            "top_pairs": [
+                {"from": pair["from_code"], "to": pair["to_code"], "count": pair["count"]}
+                for pair in top_pairs
+            ],
+        },
+    )
 
 
 @login_required

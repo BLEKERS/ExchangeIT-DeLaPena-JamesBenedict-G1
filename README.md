@@ -1,6 +1,6 @@
 # ExchangeIt
 
-A web-based currency converter built with Django, Supabase, and a Binance-inspired UI.
+A web-based currency converter built with Django & Supabase.
 
 ## Tech Stack
 
@@ -8,6 +8,18 @@ A web-based currency converter built with Django, Supabase, and a Binance-inspir
 - **Database:** Supabase (PostgreSQL)
 - **Frontend:** Django Templates, Vanilla CSS 
 - **External API:** Frankfurter (exchange rates, Phase 2)
+
+## Live Deployment
+
+- **URL:** https://exchangeit-delapena-jamesbenedict-g1.onrender.com
+- **GitHub:** https://github.com/BLEKERS/ExchangeIT-DeLaPena-JamesBenedict-G1
+
+### Test Accounts
+
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | admin@exchangeit.com | Testing123!|
+| User | test@gmail.com | Testing123! |
 
 ## Key Features 
 
@@ -30,8 +42,8 @@ Unsupported pairs or API failures show a friendly error instead of saving a reco
 - **Custom 404 and 500 error pages** for a consistent dark-mode experience when something goes wrong.
 - **Full CRUD for favorite pairs** — add, view, edit, and delete saved pairs.
 - **Delete confirmations** on history and favorite deletions to prevent accidental data loss.
-- **Transaction atomicity for all database writes**, so a failed operation cannot leave partial records.
-- **10 passing unit tests** covering access control, validation, and models.
+- **Transaction atomicity for core database writes**, so a failed operation cannot leave partial records.
+- **11 passing unit tests** covering access control, validation, and models.
 
 ## Local Setup
 
@@ -92,18 +104,27 @@ python manage.py createsuperuser
 ### 8. Run the server
 
 ```bash
-python manage.py runserver_plus
+python manage.py runserver_plus 8080
 ```
 
 On Windows, `runserver_plus` uses Werkzeug's stat poller for reliable hot reload (configured in `settings.py`).
 
-Open http://127.0.0.1:8000/register/ to register, or http://127.0.0.1:8000/login/ to log in.
+Open http://127.0.0.1:8080/register/ to register, or http://127.0.0.1:8080/login/ to log in.
 
-## Production Setup (DEBUG=False)
+## Deployment Steps (Render)
 
-1. Set `DEBUG=False` in `.env`.
-2. Run `python manage.py collectstatic` to gather static files for WhiteNoise.
-3. Start the server with your normal production command.
+1. Create a new **Web Service** on Render and connect this GitHub repo.
+2. **Build command:** `./build.sh`  
+   (`build.sh` installs dependencies, runs `collectstatic`, applies migrations, and seeds currencies.)
+3. **Start command:** `gunicorn exchangeit.wsgi:application --bind 0.0.0.0:$PORT`
+4. **Environment variables:**
+   - `SECRET_KEY` = a long random secret
+   - `DATABASE_URL` = your Supabase PostgreSQL connection string
+   - `DEBUG` = `False`
+   - `ALLOWED_HOSTS` = your Render host (e.g. `<app>.onrender.com`)
+   - `CSRF_TRUSTED_ORIGINS` = `https://<app>.onrender.com`
+   - `SECURE_SSL_REDIRECT` / `SESSION_COOKIE_SECURE` / `CSRF_COOKIE_SECURE` default to secure values when `DEBUG=False` (set them only if you need to override)
+5. Deploy, then smoke-test: `/login/`, a conversion, history/favorites, and an uploaded profile photo URL.
 
 ## Running Tests
 
@@ -119,6 +140,6 @@ python manage.py test --keepdb
 - `converter/` — currency models, conversion/favorite forms and views, Frankfurter client, seed command, migrations.
 - `exchangeit/` — Django project package: settings, URL configuration, WSGI/ASGI entrypoints.
 - `templates/` — shared `base.html` plus auth, dashboard, and profile templates.
-- `static/css/` — `tokens.css` (DESIGN.md custom properties) and `app.css` (hand-written components).
+- `static/css/` — `tokens.css` (design tokens) and `app.css` (hand-written components).
 
 
