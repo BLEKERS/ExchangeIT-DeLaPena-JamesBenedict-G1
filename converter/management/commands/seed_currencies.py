@@ -20,7 +20,6 @@ CURRENCIES = {
     "KRW": "South Korean Won",
     "NOK": "Norwegian Krone",
     "MXN": "Mexican Peso",
-    "TWD": "New Taiwan Dollar",
     "ZAR": "South African Rand",
     "BRL": "Brazilian Real",
 }
@@ -32,14 +31,11 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         created = 0
         for code, name in CURRENCIES.items():
-            currency, was_created = Currency.objects.get_or_create(
+            _, was_created = Currency.objects.get_or_create(
                 currency_code=code,
                 defaults={"currency_name": name, "is_active": True},
             )
             created += was_created
-            if not currency.is_active:
-                currency.is_active = True
-                currency.save(update_fields=["is_active"])
 
         self.stdout.write(
             self.style.SUCCESS(

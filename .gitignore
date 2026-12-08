@@ -1,32 +1,34 @@
 # Environments
 .venv/
 venv/
+env/
 
 # Environment variables (NEVER commit this!)
 .env
+.env.local
 
 # Python / Django
 __pycache__/
 *.py[cod]
+*.so
 db.sqlite3
 db.sqlite3-journal
 
-# Static/Media (we only commit source code, not compiled or user-uploaded files)
+# Static/Media (we don't commit user uploads or compiled static files)
 media/
 staticfiles/
 
 # OS / Editor
 .DS_Store
 .idea/
+.vscode/
 
-# Ignore project documentation and generated files from remote
-AGENTS.md
-DESIGN.md
-PHASE1_NOTES.md
-FILE_TREE.txt
-project_context.zip
-
-# Ignore specific local AI tooling (if you don't want them on GitHub)
+# Ignore specific local AI tooling and generated files
 .agents/
 .taste-skill/
 skills-lock.json
+FILE_TREE.txt
+project_context.zip
+AGENTS.md
+DESIGN.md
+PHASE1_NOTES.md

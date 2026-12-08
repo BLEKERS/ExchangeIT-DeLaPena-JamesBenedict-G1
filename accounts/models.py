@@ -55,6 +55,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ["full_name"]
 
     def save(self, *args, **kwargs):
+        self.email = self.email.strip().lower()
         # A1: force role='ADMIN' if is_superuser or is_staff is True
         if self.is_superuser or self.is_staff:
             self.role = self.Roles.ADMIN
