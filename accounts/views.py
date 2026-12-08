@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Count, F
 from django.db.models.functions import TruncDate
 from django.shortcuts import redirect, render
@@ -27,10 +28,15 @@ def register_view(request):
     if request.method == "POST":
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            messages.success(request, "Registration successful. Welcome!")
-            return redirect("accounts:post_login")
+            try:
+                with transaction.atomic():
+                    user = form.save()
+            except IntegrityError:
+                messages.error(request, "A user with this email already exists.")
+            else:
+                login(request, user)
+                messages.success(request, "Registration successful. Welcome!")
+                return redirect("accounts:post_login")
         messages.error(request, "Please correct the errors below.")
     else:
         form = RegisterForm()

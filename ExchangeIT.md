@@ -5,6 +5,8 @@
 > **Course:** CSIT327 — Information Management 2
 > **Document Type:** Software Design Document (SDD)
 > **Version:** 0.1 (Initial Draft, 10/7/2026)
+> **GitHub:** https://github.com/BLEKERS/ExchangeIT-DeLaPena-JamesBenedict-G1
+> **Live Deployment:** https://github.com/BLEKERS/ExchangeIT-DeLaPena-JamesBenedict-G1
 
 ---
 
@@ -183,18 +185,18 @@ Everything is in one website, eliminating the need to search online or switch be
 
 ### 2.2 Feature Descriptions
 
-| ID | Feature | Description | User | Tables Used |
-|----|---------|-------------|------|-------------|
-| F-01 | User Authentication | Users create an account with a unique email and log in with their password. | Regular User, Admin | `users` |
-| F-02 | Profile Management | Users view and update their own profile information. | Regular User | `users` |
-| F-03 | Currency Converter | Users enter an amount, select source and target currencies, and view the converted amount using the latest exchange rate. | Regular User | `currencies`, `exchange_rates`, `conversion_history` |
-| F-04 | Exchange Rate Management | The system gets updated exchange rates from the online API and stores them in the database. Admins can check the saved exchange rates. | Admin | `currencies`, `exchange_rates` |
-| F-05 | Conversion History | Users can view their previous currency conversions, including amount, currencies, exchange rate, and date. | Regular User | `users`, `currencies`, `conversion_history` |
-| F-06 | Favorite Currency Pairs | Users can add, view, edit, and delete their frequently used currency pairs. | Regular User | `users`, `currencies`, `favorite_pairs` |
-| F-07 | Search and Filter History | Users can search and filter their conversion history by currency and date. | Regular User | `conversion_history`, `currencies` |
-| F-08 | Summary Report | Users can view a summary of their conversions (total number of conversions, most-used currencies). | Regular User | `users`, `conversion_history` |
-| F-09 | Administrator Usage Report | Admins can view information about how the system is being used. | Admin | `users`, `conversion_history` |
-| F-10 | Currency Management | Admins can add, edit, and deactivate currencies available in the system. | Admin | `currencies` |
+| ID | Feature | Description | User | Tables Used | Status |
+|----|---------|-------------|------|-------------|--------|
+| F-01 | User Authentication | Users create an account with a unique email and log in with their password. | Regular User, Admin | `users` | Implemented |
+| F-02 | Profile Management | Users view and update their own profile information. | Regular User | `users` | Implemented |
+| F-03 | Currency Converter | Users enter an amount, select source and target currencies, and view the converted amount using the latest exchange rate. | Regular User | `currencies`, `exchange_rates`, `conversion_history` | Implemented |
+| F-04 | Exchange Rate Management | The system gets updated exchange rates from the online API and stores them in the database. Admins can check the saved exchange rates. | Admin | `currencies`, `exchange_rates` | Future Work / Not Implemented |
+| F-05 | Conversion History | Users can view their previous currency conversions, including amount, currencies, exchange rate, and date. | Regular User | `users`, `currencies`, `conversion_history` | Implemented |
+| F-06 | Favorite Currency Pairs | Users can add, view, edit, and delete their frequently used currency pairs. | Regular User | `users`, `currencies`, `favorite_pairs` | Implemented |
+| F-07 | Search and Filter History | Users can search and filter their conversion history by currency and date. | Regular User | `conversion_history`, `currencies` | Future Work / Not Implemented |
+| F-08 | Summary Report | Users can view a summary of their conversions (total number of conversions, most-used currencies). | Regular User | `users`, `conversion_history` | Future Work / Not Implemented |
+| F-09 | Administrator Usage Report | Admins can view information about how the system is being used. | Admin | `users`, `conversion_history` | Future Work / Not Implemented |
+| F-10 | Currency Management | Admins can add, edit, and deactivate currencies available in the system. | Admin | `currencies` | Implemented (via Django Admin) |
 
 ---
 
